@@ -65,49 +65,41 @@ async function flipCamera(){state.facing=state.facing==="environment"?"user":"en
 async function toggleFlash(){if(!state.stream)return;const track=state.stream.getVideoTracks()[0];const caps=track.getCapabilities?.();if(!caps?.torch){alert("Torch flash is not supported by this browser or camera. You can still take photos.");return;}try{state.flash=!state.flash;await track.applyConstraints({advanced:[{torch:state.flash}]});$("#flashLabel").textContent=state.flash?"FLASH ON":"FLASH OFF";$("#flashIndicator").classList.toggle("on",state.flash);}catch(e){state.flash=false;alert("Couldn't enable the camera torch.");}}
 function setting(id){return $("#"+id).checked;}
 function drawDigitalDate(ctx,w,h){
+  // Classic compact orange-red LCD date imprint, like a late-90s point-and-shoot.
   const stamp=new Date();
   const value=`${String(stamp.getFullYear()).slice(-2)}.${String(stamp.getMonth()+1).padStart(2,"0")}.${String(stamp.getDate()).padStart(2,"0")}`;
-  const unit=Math.max(2,Math.round(w*.0035)), digitW=unit*5, digitH=unit*9, gap=unit*2;
-  const total=value.length*(digitW+gap)-gap, x0=w-Math.max(22,w*.045)-total, y0=h-Math.max(24,h*.045)-digitH;
-  const segments={
-    "0":[1,1,1,1,1,1,0],"1":[0,1,1,0,0,0,0],"2":[1,1,0,1,1,0,1],
-    "3":[1,1,1,1,0,0,1],"4":[0,1,1,0,0,1,1],"5":[1,0,1,1,0,1,1],
-    "6":[1,0,1,1,1,1,1],"7":[1,1,1,0,0,0,0],"8":[1,1,1,1,1,1,1],
-    "9":[1,1,1,1,0,1,1]
-  };
-  ctx.save();ctx.fillStyle="#ff9a36";ctx.shadowColor="rgba(255,112,24,.65)";ctx.shadowBlur=unit*1.8;
+  const unit=Math.max(2,Math.round(w*.0032)), digitW=unit*5, digitH=unit*8, gap=unit*1.45;
+  const total=value.length*(digitW+gap)-gap;
+  const x0=w-total-Math.max(22,w*.045), y0=h-digitH-Math.max(22,h*.055);
+  const segments={"0":[1,1,1,1,1,1,0],"1":[0,1,1,0,0,0,0],"2":[1,1,0,1,1,0,1],"3":[1,1,1,1,0,0,1],"4":[0,1,1,0,0,1,1],"5":[1,0,1,1,0,1,1],"6":[1,0,1,1,1,1,1],"7":[1,1,1,0,0,0,0],"8":[1,1,1,1,1,1,1],"9":[1,1,1,1,0,1,1]};
+  ctx.save();ctx.globalAlpha=.88;ctx.fillStyle="#ff6a32";ctx.shadowColor="rgba(255,72,28,.7)";ctx.shadowBlur=unit*1.25;
   let x=x0;
   for(const ch of value){
-    if(ch==="."){ctx.fillRect(x+unit,y0+digitH-unit*2,unit,unit);x+=unit*2;continue;}
-    const seg=segments[ch];const t=unit, mid=y0+digitH/2;
-    const rects=[
-      [x+t,y0,digitW-2*t,t], [x+digitW-t,y0+t,t,digitH/2-1.5*t],
-      [x+digitW-t,mid+t/2,t,digitH/2-1.5*t], [x+t,y0+digitH-t,digitW-2*t,t],
-      [x,y0+mid+t/2,t,digitH/2-1.5*t], [x,y0+t,t,digitH/2-1.5*t],
-      [x+t,mid-t/2,digitW-2*t,t]
-    ];
-    seg.forEach((on,i)=>{if(on)ctx.fillRect(...rects[i]);});
-    x+=digitW+gap;
+    if(ch==="."){ctx.fillRect(x+unit,y0+digitH-unit*1.5,unit,unit);x+=unit*1.8;continue;}
+    const t=unit,mid=y0+digitH/2;
+    const rects=[[x+t,y0,digitW-2*t,t],[x+digitW-t,y0+t,t,digitH/2-1.5*t],[x+digitW-t,mid+t/2,t,digitH/2-1.5*t],[x+t,y0+digitH-t,digitW-2*t,t],[x,mid+t/2,t,digitH/2-1.5*t],[x,y0+t,t,digitH/2-1.5*t],[x+t,mid-t/2,digitW-2*t,t]];
+    segments[ch].forEach((on,i)=>{if(on)ctx.fillRect(...rects[i]);});x+=digitW+gap;
   }
   ctx.restore();
 }
+function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function addSprocketBorder(sourceCanvas){
-  const w=sourceCanvas.width,h=sourceCanvas.height;
-  const side=Math.max(28,Math.round(w*.075)), top=Math.max(12,Math.round(h*.025));
-  const out=document.createElement("canvas");out.width=w+side*2;out.height=h+top*2;
-  const c=out.getContext("2d");
-  c.fillStyle="#e9e4d4";c.fillRect(0,0,out.width,out.height);
-  c.drawImage(sourceCanvas,side,top);
-  const holeW=Math.max(7,Math.round(side*.34)),holeH=Math.max(9,Math.round(h*.045));
-  const gap=holeH*1.75, count=Math.floor((h-holeH)/(gap));
-  c.fillStyle="#171713";
-  for(let i=0;i<count;i++){
-    const y=top+Math.round(holeH*.5)+i*gap;
-    c.fillRect(Math.round((side-holeW)/2),y,holeW,holeH);
-    c.fillRect(side+w+Math.round((side-holeW)/2),y,holeW,holeH);
-  }
-  // Fine frame-line detail gives the edge a scanned-film finish.
-  c.strokeStyle="rgba(70,62,48,.28)";c.lineWidth=1;c.strokeRect(side+.5,top+.5,w-1,h-1);
+  // Horizontal 35mm negative strip with printed rails and rounded perforations.
+  const w=sourceCanvas.width,h=sourceCanvas.height,rail=Math.max(42,Math.round(h*.105));
+  const out=document.createElement("canvas");out.width=w;out.height=h+rail*2;
+  const c=out.getContext("2d");c.fillStyle="#171914";c.fillRect(0,0,w,out.height);c.drawImage(sourceCanvas,0,rail,w,h);
+  const topGrad=c.createLinearGradient(0,0,0,rail);topGrad.addColorStop(0,"#171914");topGrad.addColorStop(.5,"#34362c");topGrad.addColorStop(1,"#24271f");
+  const bottomGrad=c.createLinearGradient(0,rail+h,0,out.height);bottomGrad.addColorStop(0,"#24271f");bottomGrad.addColorStop(.55,"#34362c");bottomGrad.addColorStop(1,"#171914");
+  c.fillStyle=topGrad;c.fillRect(0,0,w,rail);c.fillStyle=bottomGrad;c.fillRect(0,rail+h,w,rail);
+  c.strokeStyle="rgba(220,205,158,.42)";c.lineWidth=1;c.beginPath();c.moveTo(0,rail-.5);c.lineTo(w,rail-.5);c.moveTo(0,rail+h+.5);c.lineTo(w,rail+h+.5);c.stroke();
+  const holeW=Math.max(25,Math.round(rail*.46)),holeH=Math.max(20,Math.round(rail*.62)),margin=Math.round(holeW*.55),step=Math.max(holeW+Math.round(holeW*.78),Math.round(w/14)),count=Math.ceil((w-2*margin)/step)+1;
+  for(let i=0;i<count;i++){const x=margin+i*step-holeW/2;for(const y of [Math.round((rail-holeH)/2),rail+h+Math.round((rail-holeH)/2)]){roundedRect(c,x,y,holeW,holeH,Math.max(5,Math.round(holeW*.2)));c.fillStyle="#050605";c.fill();c.strokeStyle="rgba(211,202,169,.48)";c.lineWidth=1;c.stroke();}}
+  c.fillStyle="#d8c99a";c.font=`700 ${Math.round(rail*.43)}px Arial, sans-serif`;c.textBaseline="middle";
+  c.fillText("KODAK 200-8",Math.round(w*.23),rail*.25);c.fillText("KODAK 200-8",Math.round(w*.73),rail*.25);
+  c.font=`700 ${Math.round(rail*.54)}px Arial, sans-serif`;c.fillText("33",Math.round(w*.012),rail*.25);c.fillText("34",Math.round(w*.585),rail*.25);
+  c.fillText("33A",Math.round(w*.28),rail+h+rail*.79);c.fillText("34A",Math.round(w*.59),rail+h+rail*.79);c.fillText("34",Math.round(w*.91),rail+h+rail*.79);
+  c.strokeStyle="#d8c99a";c.lineWidth=Math.max(2,Math.round(rail*.055));const tickBase=rail+h+rail*.72,interval=Math.max(8,Math.round(rail*.18));
+  for(let x=0;x<w;x+=interval){const major=(Math.round(x/interval)%5===0);c.beginPath();c.moveTo(x,tickBase);c.lineTo(x,tickBase+(major?rail*.25:rail*.12));c.stroke();}
   return out;
 }
 function addLightLeak(ctx,w,h){
