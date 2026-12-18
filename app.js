@@ -84,47 +84,71 @@ function drawDigitalDate(ctx,w,h){
 }
 function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function addSprocketBorder(sourceCanvas){
-  // Clean 35mm-style border: only perforations, no brand names or frame markings.
-  const w=sourceCanvas.width,h=sourceCanvas.height;
-  const rail=Math.max(42,Math.round(h*.105));
-  const out=document.createElement("canvas");
-  out.width=w;
-  out.height=h+rail*2;
-  const c=out.getContext("2d");
+  // Vertical sprocket strips sit INSIDE the photo,
+  // along its left and right edges.
+  const w = sourceCanvas.width;
+  const h = sourceCanvas.height;
 
-  c.fillStyle="#e8e5d8";
-  c.fillRect(0,0,out.width,out.height);
-  c.drawImage(sourceCanvas,0,rail,w,h);
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
 
-  const top=c.createLinearGradient(0,0,0,rail);
-  top.addColorStop(0,"#c9c7bc");
-  top.addColorStop(.22,"#eeece1");
-  top.addColorStop(1,"#dedccf");
-  const bottom=c.createLinearGradient(0,rail+h,0,out.height);
-  bottom.addColorStop(0,"#dedccf");
-  bottom.addColorStop(.78,"#eeece1");
-  bottom.addColorStop(1,"#c9c7bc");
-  c.fillStyle=top;c.fillRect(0,0,w,rail);
-  c.fillStyle=bottom;c.fillRect(0,rail+h,w,rail);
+  const c = out.getContext("2d");
+  c.drawImage(sourceCanvas, 0, 0, w, h);
 
-  const holeW=Math.max(25,Math.round(rail*.46));
-  const holeH=Math.max(20,Math.round(rail*.62));
-  const margin=Math.round(holeW*.55);
-  const step=Math.max(holeW+Math.round(holeW*.78),Math.round(w/14));
-  const count=Math.ceil((w-2*margin)/step)+1;
-  for(let i=0;i<count;i++){
-    const x=margin+i*step-holeW/2;
-    for(const y of [Math.round((rail-holeH)/2),rail+h+Math.round((rail-holeH)/2)]){
-      roundedRect(c,x,y,holeW,holeH,Math.max(5,Math.round(holeW*.2)));
-      c.fillStyle="#080908";c.fill();
-      c.strokeStyle="rgba(40,40,34,.22)";c.lineWidth=1;c.stroke();
+  const rail = Math.max(22, Math.round(w * 0.055));
+  const holeW = Math.max(15, Math.round(rail * 0.68));
+  const holeH = Math.max(18, Math.round(holeW * 1.08));
+
+  const inset = (rail - holeW) / 2;
+  const step = Math.max(holeH * 1.65, Math.round(h / 17));
+  const count = Math.ceil(h / step) + 1;
+
+  // Add sprocket strips to both sides.
+  for (const side of ["left", "right"]) {
+    const x = side === "left" ? 0 : w - rail;
+
+    const edge = c.createLinearGradient(x, 0, x + rail, 0);
+    edge.addColorStop(0, "rgba(12,13,12,.88)");
+    edge.addColorStop(0.22, "rgba(225,224,213,.88)");
+    edge.addColorStop(0.78, "rgba(225,224,213,.88)");
+    edge.addColorStop(1, "rgba(12,13,12,.88)");
+
+    c.fillStyle = edge;
+    c.fillRect(x, 0, rail, h);
+
+    // Draw rounded rectangular sprocket holes.
+    for (let i = 0; i < count; i++) {
+      const y = i * step - holeH / 2;
+      const hx = x + inset;
+
+      roundedRect(
+        c,
+        hx,
+        y,
+        holeW,
+        holeH,
+        Math.max(4, Math.round(holeW * 0.22))
+      );
+
+      c.fillStyle = "#050605";
+      c.fill();
+
+      c.strokeStyle = "rgba(30,30,26,.55)";
+      c.lineWidth = Math.max(1, w * 0.0008);
+      c.stroke();
     }
+
+    // Subtle inner edge.
+    c.fillStyle = "rgba(25,25,22,.18)";
+    c.fillRect(
+      side === "left" ? rail - 1 : x,
+      0,
+      1,
+      h
+    );
   }
 
-  c.strokeStyle="rgba(65,65,56,.28)";c.lineWidth=1;c.beginPath();
-  c.moveTo(0,rail-.5);c.lineTo(w,rail-.5);
-  c.moveTo(0,rail+h+.5);c.lineTo(w,rail+h+.5);
-  c.stroke();
   return out;
 }
 function addLightLeak(ctx,w,h){
