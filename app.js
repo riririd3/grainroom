@@ -84,22 +84,47 @@ function drawDigitalDate(ctx,w,h){
 }
 function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function addSprocketBorder(sourceCanvas){
-  // Horizontal 35mm negative strip with printed rails and rounded perforations.
-  const w=sourceCanvas.width,h=sourceCanvas.height,rail=Math.max(42,Math.round(h*.105));
-  const out=document.createElement("canvas");out.width=w;out.height=h+rail*2;
-  const c=out.getContext("2d");c.fillStyle="#171914";c.fillRect(0,0,w,out.height);c.drawImage(sourceCanvas,0,rail,w,h);
-  const topGrad=c.createLinearGradient(0,0,0,rail);topGrad.addColorStop(0,"#171914");topGrad.addColorStop(.5,"#34362c");topGrad.addColorStop(1,"#24271f");
-  const bottomGrad=c.createLinearGradient(0,rail+h,0,out.height);bottomGrad.addColorStop(0,"#24271f");bottomGrad.addColorStop(.55,"#34362c");bottomGrad.addColorStop(1,"#171914");
-  c.fillStyle=topGrad;c.fillRect(0,0,w,rail);c.fillStyle=bottomGrad;c.fillRect(0,rail+h,w,rail);
-  c.strokeStyle="rgba(220,205,158,.42)";c.lineWidth=1;c.beginPath();c.moveTo(0,rail-.5);c.lineTo(w,rail-.5);c.moveTo(0,rail+h+.5);c.lineTo(w,rail+h+.5);c.stroke();
-  const holeW=Math.max(25,Math.round(rail*.46)),holeH=Math.max(20,Math.round(rail*.62)),margin=Math.round(holeW*.55),step=Math.max(holeW+Math.round(holeW*.78),Math.round(w/14)),count=Math.ceil((w-2*margin)/step)+1;
-  for(let i=0;i<count;i++){const x=margin+i*step-holeW/2;for(const y of [Math.round((rail-holeH)/2),rail+h+Math.round((rail-holeH)/2)]){roundedRect(c,x,y,holeW,holeH,Math.max(5,Math.round(holeW*.2)));c.fillStyle="#050605";c.fill();c.strokeStyle="rgba(211,202,169,.48)";c.lineWidth=1;c.stroke();}}
-  c.fillStyle="#d8c99a";c.font=`700 ${Math.round(rail*.43)}px Arial, sans-serif`;c.textBaseline="middle";
-  c.fillText("KODAK 200-8",Math.round(w*.23),rail*.25);c.fillText("KODAK 200-8",Math.round(w*.73),rail*.25);
-  c.font=`700 ${Math.round(rail*.54)}px Arial, sans-serif`;c.fillText("33",Math.round(w*.012),rail*.25);c.fillText("34",Math.round(w*.585),rail*.25);
-  c.fillText("33A",Math.round(w*.28),rail+h+rail*.79);c.fillText("34A",Math.round(w*.59),rail+h+rail*.79);c.fillText("34",Math.round(w*.91),rail+h+rail*.79);
-  c.strokeStyle="#d8c99a";c.lineWidth=Math.max(2,Math.round(rail*.055));const tickBase=rail+h+rail*.72,interval=Math.max(8,Math.round(rail*.18));
-  for(let x=0;x<w;x+=interval){const major=(Math.round(x/interval)%5===0);c.beginPath();c.moveTo(x,tickBase);c.lineTo(x,tickBase+(major?rail*.25:rail*.12));c.stroke();}
+  // Clean 35mm-style border: only perforations, no brand names or frame markings.
+  const w=sourceCanvas.width,h=sourceCanvas.height;
+  const rail=Math.max(42,Math.round(h*.105));
+  const out=document.createElement("canvas");
+  out.width=w;
+  out.height=h+rail*2;
+  const c=out.getContext("2d");
+
+  c.fillStyle="#e8e5d8";
+  c.fillRect(0,0,out.width,out.height);
+  c.drawImage(sourceCanvas,0,rail,w,h);
+
+  const top=c.createLinearGradient(0,0,0,rail);
+  top.addColorStop(0,"#c9c7bc");
+  top.addColorStop(.22,"#eeece1");
+  top.addColorStop(1,"#dedccf");
+  const bottom=c.createLinearGradient(0,rail+h,0,out.height);
+  bottom.addColorStop(0,"#dedccf");
+  bottom.addColorStop(.78,"#eeece1");
+  bottom.addColorStop(1,"#c9c7bc");
+  c.fillStyle=top;c.fillRect(0,0,w,rail);
+  c.fillStyle=bottom;c.fillRect(0,rail+h,w,rail);
+
+  const holeW=Math.max(25,Math.round(rail*.46));
+  const holeH=Math.max(20,Math.round(rail*.62));
+  const margin=Math.round(holeW*.55);
+  const step=Math.max(holeW+Math.round(holeW*.78),Math.round(w/14));
+  const count=Math.ceil((w-2*margin)/step)+1;
+  for(let i=0;i<count;i++){
+    const x=margin+i*step-holeW/2;
+    for(const y of [Math.round((rail-holeH)/2),rail+h+Math.round((rail-holeH)/2)]){
+      roundedRect(c,x,y,holeW,holeH,Math.max(5,Math.round(holeW*.2)));
+      c.fillStyle="#080908";c.fill();
+      c.strokeStyle="rgba(40,40,34,.22)";c.lineWidth=1;c.stroke();
+    }
+  }
+
+  c.strokeStyle="rgba(65,65,56,.28)";c.lineWidth=1;c.beginPath();
+  c.moveTo(0,rail-.5);c.lineTo(w,rail-.5);
+  c.moveTo(0,rail+h+.5);c.lineTo(w,rail+h+.5);
+  c.stroke();
   return out;
 }
 function addLightLeak(ctx,w,h){
