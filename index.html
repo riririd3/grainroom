@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171713">
+  <meta name="description" content="A little digital film camera. Pick your film, shoot, and enjoy the moment.">
+  <title>Grainroom — Make every shot feel like film</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="Grainroom home"><span class="brand-mark">G</span><span>GRAINROOM</span></a>
+      <div class="topbar-right">
+        <span class="status-dot"></span><span class="tiny-label">LOCAL CAMERA</span>
+        <button id="installBtn" class="icon-button install-button" hidden aria-label="Install Grainroom" title="Install app">↓</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="cameraScreen" class="screen active">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR LITTLE DIGITAL CAMERA</p><h1>Ready when<br>you are.</h1></div>
+          <button id="settingsBtn" class="round-button" aria-label="Camera settings" title="Camera settings">☷</button>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Shooting mode">
+          <button class="mode-option selected" data-mode="roll"><span class="mode-icon">▤</span><span><b>Film roll</b><small>24 or 36 shots</small></span></button>
+          <button class="mode-option" data-mode="free"><span class="mode-icon">∞</span><span><b>Free shoot</b><small>No shot limit</small></span></button>
+        </div>
+
+        <div class="camera-card">
+          <div class="viewfinder">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <div class="placeholder-icon">◉</div>
+              <p>Your viewfinder is waiting.</p>
+              <button id="startCameraBtn" class="primary-button">Enable camera</button>
+              <small>Camera access stays on this device.</small>
+            </div>
+            <div class="viewfinder-shade"></div>
+            <div class="viewfinder-top">
+              <span id="filmBadge" class="film-badge">GOLD 200</span>
+              <span id="shotCounter" class="shot-counter">00 / 24</span>
+            </div>
+            <div class="viewfinder-bottom">
+              <span id="modeCaption">FILM ROLL</span>
+              <span id="effectCaption">GRAIN · DATE</span>
+            </div>
+            <div id="flashIndicator" class="flash-indicator">⚡</div>
+          </div>
+          <div class="camera-controls">
+            <button id="flipCameraBtn" class="camera-tool" title="Switch camera" aria-label="Switch camera"><span>↻</span><small>FLIP</small></button>
+            <button id="shutterBtn" class="shutter" aria-label="Take photo"><span></span></button>
+            <button id="flashBtn" class="camera-tool" title="Toggle flash" aria-label="Toggle flash"><span>⚡</span><small id="flashLabel">FLASH OFF</small></button>
+          </div>
+          <div class="camera-footer">
+            <button id="filmQuickBtn" class="text-button">FILM <b id="currentFilmName">GOLD 200</b> ↗</button>
+            <button id="effectsQuickBtn" class="text-button">EXTRAS ↗</button>
+          </div>
+        </div>
+
+        <div class="roll-strip">
+          <div><p class="eyebrow">CURRENT ROLL</p><strong id="rollName">GOLD 200 · ROLL 001</strong><small id="rollSubline">24 exposures · 0 photos taken</small></div>
+          <button id="newRollBtn" class="outline-button">NEW ROLL +</button>
+        </div>
+        <p class="privacy-note">✳ Photos are processed and stored locally on this device.</p>
+      </section>
+
+      <section id="filmsScreen" class="screen">
+        <div class="section-heading"><div><p class="eyebrow">THE FILM CABINET</p><h1>Pick your<br>character.</h1></div></div>
+        <p class="intro-copy">Choose a look, not a list of sliders. Each stock has its own color mood.</p>
+        <div id="filmGrid" class="film-grid"></div>
+        <div class="section-footnote">Film looks are creative digital interpretations, not exact reproductions of commercial film stocks.</div>
+      </section>
+
+      <section id="rollsScreen" class="screen">
+        <div class="section-heading"><div><p class="eyebrow">YOUR PHOTOGRAPHS</p><h1>Little<br>memories.</h1></div><span id="photoTotal" class="total-count">00</span></div>
+        <div class="library-toolbar">
+          <div><p class="eyebrow">YOUR LIBRARY</p><strong id="librarySummary">No photos yet</strong></div>
+          <button id="downloadAllBtn" class="outline-button" disabled>DOWNLOAD ALL ↓</button>
+        </div>
+        <div id="rollsList" class="rolls-list"></div>
+        <div id="emptyLibrary" class="empty-state"><span>▧</span><h3>Nothing developed yet.</h3><p>Your photographs will appear here after your first shot.</p><button class="primary-button" data-go="camera">TAKE A PHOTO</button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-screen="cameraScreen"><span>◉</span><small>CAMERA</small></button>
+      <button class="nav-item" data-screen="filmsScreen"><span>▤</span><small>FILMS</small></button>
+      <button class="nav-item" data-screen="rollsScreen"><span>▦</span><small>MY ROLLS</small><i id="navPhotoDot"></i></button>
+    </nav>
+  </div>
+
+  <dialog id="settingsDialog" class="sheet-dialog">
+    <form method="dialog" class="sheet">
+      <div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">CAMERA SETUP</p><h2>Little details.</h2></div><button class="close-button" aria-label="Close">×</button></div>
+      <div class="setting-row"><div><b>Film border</b><small>Add a scanned-frame edge to your photo.</small></div><input type="checkbox" id="borderToggle"></div>
+      <div class="setting-row"><div><b>Date stamp</b><small>A little orange date in the corner.</small></div><input type="checkbox" id="dateToggle"></div>
+      <div class="setting-row"><div><b>Light leak</b><small>A subtle, randomized warm flare.</small></div><input type="checkbox" id="leakToggle"></div>
+      <div class="setting-row"><div><b>Film grain</b><small>Fine texture over the image.</small></div><input type="checkbox" id="grainToggle" checked></div>
+      <div class="setting-row"><div><b>Vignette</b><small>Soft falloff around the edges.</small></div><input type="checkbox" id="vignetteToggle"></div>
+      <div class="setting-row"><div><b>Shot count</b><small>For new film rolls.</small></div><select id="rollLength"><option value="24">24 exposures</option><option value="36">36 exposures</option></select></div>
+      <button class="primary-button full-button">DONE</button>
+    </form>
+  </dialog>
+
+  <dialog id="rollDialog" class="sheet-dialog">
+    <form id="rollForm" class="sheet">
+      <div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">LOAD A FRESH ROLL</p><h2>Start a new roll?</h2></div><button type="button" class="close-button" data-close="rollDialog">×</button></div>
+      <label class="field-label" for="rollFilmSelect">FILM STOCK</label><select id="rollFilmSelect" class="field-select"></select>
+      <label class="field-label" for="rollLengthSelect">EXPOSURES</label><select id="rollLengthSelect" class="field-select"><option value="24">24 shots</option><option value="36">36 shots</option></select>
+      <p class="dialog-note">Your current roll stays safely in My Rolls.</p>
+      <button class="primary-button full-button" type="submit">LOAD FILM</button>
+    </form>
+  </dialog>
+
+  <dialog id="photoDialog" class="photo-dialog">
+    <div class="photo-dialog-inner"><button id="closePhotoBtn" class="close-button photo-close" aria-label="Close">×</button><img id="largePhoto" alt="Selected photograph"><div class="photo-meta"><div><p class="eyebrow" id="photoFilmMeta"></p><strong id="photoDateMeta"></strong></div><button id="downloadPhotoBtn" class="primary-button">DOWNLOAD ↓</button></div></div>
+  </dialog>
+
+  <canvas id="processingCanvas" hidden></canvas>
+  <script src="./app.js" defer></script>
+</body>
+</html>

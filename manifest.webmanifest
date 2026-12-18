@@ -1,0 +1,14 @@
+{
+  "name": "Grainroom — Digital Film Camera",
+  "short_name": "Grainroom",
+  "description": "Pick your film, shoot, and enjoy the moment.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171713",
+  "theme_color": "#171713",
+  "icons": [
+    {"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
